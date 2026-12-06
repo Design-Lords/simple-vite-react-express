@@ -1,0 +1,32 @@
+# Buildkite CI for simple-vite-react-express
+# Ported from .github/workflows/ci.yml (lint, format:check, test:run, build).
+# The project requires Node >= 22, but the hosted agents ship Node 20, so each
+# check runs inside an official node image via the Docker plugin.
+
+steps:
+  - label: ":eslint: lint (node 22)"
+    command:
+      - npm ci
+      - npx prisma generate
+      - npm run lint
+    agents:
+      queue: "linux-medium"
+    plugins:
+      - docker#v5.15.0:
+          image: "node:22"
+          propagate-environment: true
+          environment:
+            - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
+
+  - label: ":prettier: format:check (node 22)"
+    command:
+      - npm ci
+      - npm run format:check
+    agents:
+      queue: "linux-medium"
+    plugins:
+      - docker#v5.15.0:
+          image: "node:22"
+          propagate-environment: true
+          environment:
+            - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
