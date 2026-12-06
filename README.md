@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/Avinava/simple-vite-react-express/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Avinava/simple-vite-react-express/ci.yml?branch=master&style=flat-square&label=CI" alt="CI"></a>
+  <a href="http://buildkite.localhost:3000/acme-evals-224304/simple-vite-react-express"><img src="http://badge.buildkite.localhost/7f347ef0cc0526d3fa29ab6ea1bcd650a125a06bc3a791f50e.svg?style=flat-square" alt="Buildkite"></a>
   <img src="https://img.shields.io/badge/Node-22%2B-5FA04E.svg?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node 22+">
   <img src="https://img.shields.io/badge/React-19-61DAFB.svg?style=flat-square&logo=React&logoColor=black" alt="React 19">
   <img src="https://img.shields.io/badge/Vite-7-646CFF.svg?style=flat-square&logo=Vite&logoColor=white" alt="Vite 7">
