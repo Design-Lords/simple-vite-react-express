@@ -1,0 +1,12 @@
+# Buildkite pipeline for simple-vite-react-express.
+# Runs the Vitest suite (npm run test:run) inside a Node 22 container
+# on a hosted Linux agent. The test suite needs no database.
+agents:
+  queue: "linux-medium"
+
+steps:
+  - label: ":vitest: test"
+    command: "npm ci && npm run test:run"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22"
