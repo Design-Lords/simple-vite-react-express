@@ -1,10 +1,20 @@
 # Buildkite CI for simple-vite-react-express
-# Ported from .github/workflows/ci.yml (lint, format:check, test:run, build).
-# The project requires Node >= 22, but the hosted agents ship Node 20, so each
-# check runs inside an official node image via the Docker plugin.
+#
+# Ported from .github/workflows/ci.yml, which runs lint, format:check,
+# test:run and build on a Node 22 + 24 matrix.
+#
+# The project requires Node >= 22, but the hosted Buildkite agents ship
+# Node 20, so every check runs inside an official node image (matching the
+# GitHub Actions matrix) via the Docker plugin. `prisma generate` is run
+# before the checks that import the Prisma client, mirroring the CI workflow.
+# DATABASE_URL is a dummy value: `prisma generate` and the test suite never
+# connect to a database.
 
 steps:
-  - label: ":eslint: lint (node 22)"
+  - label: ":eslint: lint (node {{matrix}})"
+    matrix:
+      - "22"
+      - "24"
     command:
       - npm ci
       - npx prisma generate
@@ -13,12 +23,15 @@ steps:
       queue: "linux-medium"
     plugins:
       - docker#v5.15.0:
-          image: "node:22"
+          image: "node:{{matrix}}"
           propagate-environment: true
           environment:
             - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
 
-  - label: ":prettier: format:check (node 22)"
+  - label: ":prettier: format:check (node {{matrix}})"
+    matrix:
+      - "22"
+      - "24"
     command:
       - npm ci
       - npm run format:check
@@ -26,12 +39,15 @@ steps:
       queue: "linux-medium"
     plugins:
       - docker#v5.15.0:
-          image: "node:22"
+          image: "node:{{matrix}}"
           propagate-environment: true
           environment:
             - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
 
-  - label: ":vitest: test:run (node 22)"
+  - label: ":vitest: test:run (node {{matrix}})"
+    matrix:
+      - "22"
+      - "24"
     command:
       - npm ci
       - npx prisma generate
@@ -40,12 +56,15 @@ steps:
       queue: "linux-medium"
     plugins:
       - docker#v5.15.0:
-          image: "node:22"
+          image: "node:{{matrix}}"
           propagate-environment: true
           environment:
             - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
 
-  - label: ":vite: build (node 22)"
+  - label: ":vite: build (node {{matrix}})"
+    matrix:
+      - "22"
+      - "24"
     command:
       - npm ci
       - npx prisma generate
@@ -54,7 +73,7 @@ steps:
       queue: "linux-medium"
     plugins:
       - docker#v5.15.0:
-          image: "node:22"
+          image: "node:{{matrix}}"
           propagate-environment: true
           environment:
             - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
