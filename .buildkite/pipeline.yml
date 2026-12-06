@@ -30,3 +30,31 @@ steps:
           propagate-environment: true
           environment:
             - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
+
+  - label: ":vitest: test:run (node 22)"
+    command:
+      - npm ci
+      - npx prisma generate
+      - npm run test:run
+    agents:
+      queue: "linux-medium"
+    plugins:
+      - docker#v5.15.0:
+          image: "node:22"
+          propagate-environment: true
+          environment:
+            - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
+
+  - label: ":vite: build (node 22)"
+    command:
+      - npm ci
+      - npx prisma generate
+      - npm run build
+    agents:
+      queue: "linux-medium"
+    plugins:
+      - docker#v5.15.0:
+          image: "node:22"
+          propagate-environment: true
+          environment:
+            - "DATABASE_URL=postgres://ci:ci@localhost:5432/ci"
