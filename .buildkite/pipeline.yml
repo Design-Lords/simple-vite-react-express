@@ -1,0 +1,31 @@
+# Buildkite CI for simple-vite-react-express
+# Ported from .github/workflows/ci.yml (lint, format:check, test:run, build).
+# Each step runs in a pinned Node container on a Buildkite-hosted Linux queue.
+env:
+  # Prisma needs a DATABASE_URL to generate the client; no real database is used.
+  DATABASE_URL: "postgres://ci:ci@localhost:5432/ci"
+
+steps:
+  - label: ":eslint: lint"
+    key: "lint"
+    command: |
+      npm ci
+      npm run lint
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22-bookworm"
+          propagate-environment: true
+    agents:
+      queue: "linux-medium"
+
+  - label: ":prettier: format-check"
+    key: "format"
+    command: |
+      npm ci
+      npm run format:check
+    plugins:
+      - docker#v5.12.0:
+          image: "node:22-bookworm"
+          propagate-environment: true
+    agents:
+      queue: "linux-medium"
