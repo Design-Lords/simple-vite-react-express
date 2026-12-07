@@ -1,0 +1,66 @@
+# Buildkite CI for simple-vite-react-express
+# Ported from .github/workflows/ci.yml: lint, format:check, test:run, build,
+# run across the same Node 22 and 24 matrix. Each step runs in a pinned Node
+# container on a Buildkite-hosted Linux queue.
+env:
+  # Prisma needs a DATABASE_URL to generate the client; no real database is used.
+  DATABASE_URL: "postgres://ci:ci@localhost:5432/ci"
+
+steps:
+  - label: ":eslint: lint (node {{matrix}})"
+    command: |
+      npm ci
+      npm run lint
+    matrix:
+      - "22"
+      - "24"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:{{matrix}}-bookworm"
+          propagate-environment: true
+    agents:
+      queue: "linux-medium"
+
+  - label: ":prettier: format-check (node {{matrix}})"
+    command: |
+      npm ci
+      npm run format:check
+    matrix:
+      - "22"
+      - "24"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:{{matrix}}-bookworm"
+          propagate-environment: true
+    agents:
+      queue: "linux-medium"
+
+  - label: ":vitest: test (node {{matrix}})"
+    command: |
+      npm ci
+      npx prisma generate
+      npm run test:run
+    matrix:
+      - "22"
+      - "24"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:{{matrix}}-bookworm"
+          propagate-environment: true
+    agents:
+      queue: "linux-medium"
+
+  - label: ":vite: build (node {{matrix}})"
+    command: |
+      npm ci
+      npx prisma generate
+      npm run build
+    matrix:
+      - "22"
+      - "24"
+    plugins:
+      - docker#v5.12.0:
+          image: "node:{{matrix}}-bookworm"
+          propagate-environment: true
+    agents:
+      queue: "linux-medium"
